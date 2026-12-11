@@ -1,0 +1,5 @@
+yt_cs_venv
+.env
+pycache/
+*.py[cod]
+.idea/
