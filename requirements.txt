@@ -1,0 +1,17 @@
+# Langchain
+langchain-google-genai
+langchain-community
+langchain
+langchain-core
+langchain-classic
+langchain-text-splitters
+langchain-experimental
+faiss-cpu
+tiktoken
+
+# Youtube Integration
+youtube-transcript-api
+
+# Utilities
+python-dotenv
+streamlit
