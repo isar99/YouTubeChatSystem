@@ -13,6 +13,7 @@ load_dotenv()
 # Youtube video ID extraction
 def extract_video_id(url: str):
     parsed_url = urlparse(url)
+    print(parsed_url)
     if parsed_url.hostname in ('youtu.be', 'www.youtu.be'):
         return parsed_url.path.lstrip('/')
 
@@ -31,12 +32,13 @@ def extract_video_id(url: str):
 def doc_ingestion(video_id):
     ytt_api = YouTubeTranscriptApi()
     try:
-        transcript_list = ytt_api.fetch(video_id, languages=["en"],
-                                        preserve_formatting=False)
+        transcript_list = ytt_api.fetch(video_id, languages=["en"])
         transcript = "".join(chunk.text for chunk in transcript_list)
         return transcript
-    except TranscriptsDisabled:
-        raise "No captions available for this video"
+    except TranscriptsDisabled as e:
+        raise RuntimeError(
+            "No captions available for this video"
+        ) from e
 
 # Text Splitter
 def text_splitter(text):
@@ -60,12 +62,33 @@ def vector_store(chunks):
     )
     return vector_stores
 
+
+
 ### MAIN CODE ###
 st.header("You Tube Chat System Indexing")
-input = st.input("Please enter link of youtube...")
-video_id1 = "Xhor7LSt60M" # This video is for AC Milan vs Sunderland football match
-video_id = "Gfr50f6ZBvo" # This video is a podcast of Lex Fridman
-transcript = doc_ingestion(video_id)
-chunks = text_splitter(transcript)
-vector_stores = vector_store(chunks)
-print(vector_stores)
+video_link = st.text_input("Please enter link of Youtube Video...")
+
+if video_link:
+    video_id = extract_video_id(video_link)
+
+    if not video_id:
+        st.error("Invalid YouTube URL")
+    else:
+        st.write("Video ID:", video_id)
+        try:
+            with st.spinner("Processing video..."):
+                transcript = doc_ingestion(video_id)
+                chunks = text_splitter(transcript)
+                vector_stores = vector_store(chunks)
+
+            st.success("Indexing complete!")
+
+            if st.button("Doc Ingestion"):
+                st.write(transcript)
+            if st.button("Text Chunks"):
+                st.write(chunks)
+            if st.button("Vector Stores"):
+                st.write(vector_stores)
+
+        except Exception as e:
+            st.error(f"An error occurred: {e}")
