@@ -15,3 +15,4 @@ youtube-transcript-api
 # Utilities
 python-dotenv
 streamlit
+urllib3
